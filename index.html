@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Moonlight Peaks — Tracker</title>
+<style>
+  :root {
+    --bg: #12121a;
+    --panel: #1b1b28;
+    --panel2: #20202f;
+    --border: #33334a;
+    --text: #e8e8f2;
+    --muted: #9a9ab0;
+    --spring: #6fbf73;
+    --summer: #e0b23a;
+    --autumn: #d4703a;
+    --winter: #5aa9d6;
+    --all: #8a6fd6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 32px 20px 80px;
+  }
+  .header-container {
+    position: relative;
+    max-width: 1150px;
+    margin: 0 auto;
+  }
+  .lang-selector {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 10px;
+  }
+  .lang-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .lang-btn:hover { background: var(--panel2); }
+  .lang-btn.active { border-color: var(--all); background: rgba(138, 111, 214, 0.1); color: #fff; }
+  
+  h1 { text-align: center; font-size: 2rem; margin-bottom: 4px; }
+  p.subtitle { text-align: center; color: var(--muted); margin-top: 0; margin-bottom: 24px; }
+  
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 24px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: var(--panel2); }
+  .tab-btn.active { background: var(--all); border-color: var(--all); font-weight: bold; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .top-note {
+    max-width: 1150px;
+    margin: 0 auto 30px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .section {
+    max-width: 1150px;
+    margin: 0 auto 46px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px 26px;
+  }
+  .section h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.35rem;
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: #12121a;
+  }
+  .badge.all { background: var(--all); color: #fff; }
+  .badge.spring { background: var(--spring); }
+  .badge.summer { background: var(--summer); }
+  .badge.autumn { background: var(--autumn); }
+  .badge.winter { background: var(--winter); }
+
+  .count {
+    margin-left: auto;
+    font-size: .8rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  td.check { width: 36px; text-align: center; }
+  td.check input[type="checkbox"] {
+    width: 18px; height: 18px; cursor: pointer; accent-color: var(--all);
+  }
+  tr.obtained { background: rgba(138,111,214,0.08); }
+  tr.obtained td.name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--all); }
+  tr.obtained td.icon img { opacity: .55; }
+  .count strong { color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .92rem; }
+  thead th {
+    text-align: left;
+    background: var(--panel2);
+    padding: 10px 12px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  td.icon { width: 44px; }
+  td.icon img {
+    width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated;
+    background: var(--panel2); border-radius: 8px; padding: 3px;
+    border: 1px solid var(--border); display: block;
+  }
+  td.name { font-weight: 600; white-space: nowrap; }
+  td.type { color: var(--muted); white-space: nowrap; }
+  td.location { color: var(--text); }
+  td.notes { color: var(--text); }
+  .no-notes { color: var(--muted); font-style: italic; }
+  .loc-tag {
+    display: inline-block; background: var(--panel2); border: 1px solid var(--border);
+    color: var(--muted); padding: 1px 8px; border-radius: 10px; font-size: .75rem;
+    margin: 0 4px 4px 0;
+  }
+
+  .seasons-inline span {
+    display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: .72rem;
+    font-weight: 600; margin-right: 4px; margin-bottom: 3px; color: #12121a;
+  }
+  .seasons-inline .Spring { background: var(--spring); }
+  .seasons-inline .Summer { background: var(--summer); }
+  .seasons-inline .Autumn { background: var(--autumn); }
+  .seasons-inline .Winter { background: var(--winter); color: #fff; }
+
+  .empty-msg { color: var(--muted); font-style: italic; padding: 16px 4px; }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: .85rem; margin-top: 40px;
+    border-top: 1px solid var(--border); padding-top: 20px; max-width: 1150px; margin-left: auto; margin-right: auto;
+  }
+  footer a { color: var(--all); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="header-container">
+<div class="lang-selector">
+    <button class="lang-btn active" id="btn-pt" onclick="setLang('pt')">
+      <img src="https://flagcdn.com/w20/br.png" alt="Bandeira do Brasil" style="width: 18px; border-radius: 2px;">
+      PT-BR
+    </button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">
+      <img src="https://flagcdn.com/w20/us.png" alt="Bandeira dos EUA" style="width: 18px; border-radius: 2px;">
+      EN-US
+    </button>
+  </div>
+  <h1 id="page-title">🌙 Moonlight Peaks — Criaturas e Peixes por Estação</h1>
+  <p class="subtitle" id="page-subtitle">Tracker interativo com dados do wiki oficial</p>
+</div>
+
+<p class="top-note" id="page-note"></p>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabbtn-critters" onclick="switchTab('critters')">🦋 Insetos</button>
+  <button class="tab-btn" id="tabbtn-fish" onclick="switchTab('fish')">🐟 Peixes</button>
+</div>
+
+<div id="tab-critters" class="tab-content active"></div>
+<div id="tab-fish" class="tab-content"></div>
+
+<footer>
+  <span id="footer-text">Gerado a partir dos dados do wiki.gg</span> | 
+  <span id="footer-by">by:</span> <a href="https://www.x.com/Eduzord" target="_blank">Eduzord</a>
+</footer>
+
+<script>
+const i18n = {
+  pt: {
+    title: "🌙 Moonlight Peaks — Tracker de Coleções",
+    subtitle: "Tracker interativo com dados do wiki oficial",
+    note: "Itens disponíveis nas <strong>quatro estações</strong> aparecem apenas na seção 'Todas as Estações'.<br>Itens com estações específicas aparecem em <strong>cada estação</strong> em que podem ser encontrados.",
+    tab_critters: "🦋 Insetos (Critters)",
+    tab_fish: "🐟 Peixes (Fish)",
+    all_seasons: "Todas as Estações",
+    all_year_desc: "Obtíveis o ano todo",
+    season_desc: "Itens sazonais",
+    spring: "Primavera",
+    summer: "Verão",
+    autumn: "Outono",
+    winter: "Inverno",
+    collected: "coletados",
+    empty: "Nenhum item encontrado nesta categoria.",
+    col_name: "Nome",
+    col_type: "Tipo/Raridade",
+    col_seasons: "Estações",
+    col_loc: "Localização",
+    col_notes: "Condições Especiais",
+    no_notes: "Nenhuma condição especial",
+    footer_text: "Gerado a partir dos dados do wiki oficial e IGN.",
+    footer_by: "by:"
+  },
+  en: {
+    title: "🌙 Moonlight Peaks — Collection Tracker",
+    subtitle: "Interactive tracker with official wiki data",
+    note: "Items available in <strong>all four seasons</strong> appear only in the 'All Seasons' section.<br>Items with specific seasons appear in <strong>each season</strong> they can be found.",
+    tab_critters: "🦋 Critters",
+    tab_fish: "🐟 Fish",
+    all_seasons: "All Seasons",
+    all_year_desc: "Available all year",
+    season_desc: "Seasonal items",
+    spring: "Spring",
+    summer: "Summer",
+    autumn: "Autumn",
+    winter: "Winter",
+    collected: "collected",
+    empty: "No items found in this category.",
+    col_name: "Name",
+    col_type: "Type/Rarity",
+    col_seasons: "Seasons",
+    col_loc: "Location",
+    col_notes: "Special Conditions",
+    no_notes: "No special conditions",
+    footer_text: "Generated from official wiki and IGN data.",
+    footer_by: "by:"
+  }
+};
+
+let lang = 'pt';
+let activeTab = 'critters';
+
+const ALL_SEASONS = ["Spring","Summer","Autumn","Winter"];
+
+const WIKI_BASE = "https://moonlightpeaks.wiki.gg/images/thumb";
+function icon(file){ return `${WIKI_BASE}/${file}/75px-${file}`; }
+
+const critters = [
+  // ---- Beetles ----
+  {name:"Bluey", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Bluey_Icon.png"), location:["Luna Bay"]},
+  {name:"Blushbug", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Blushbug_Icon.png"), location:["Luna Bay"]},
+  {name:"Buzzer", type:"Beetle", seasons:["Spring","Summer","Autumn"], notes:"Trovoadas (Thunderstorms)", icon:icon("Buzzer_Icon.png"), location:["Moonlit Pines","Misty Shores","Town","Player Farm","Crest Garden"]},
+  {name:"Inferwing", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Inferwing_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Loomer", type:"Beetle", seasons:["Spring","Autumn","Winter"], notes:"No último dia do mês (a confirmar) (On the last day of the month - tbc)", icon:icon("Loomer_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Lovepuff", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"Após se casar (After marriage)", icon:icon("Lovepuff_Icon.png"), location:["Player Farm"]},
+  {name:"Midnight", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"11:30 - 12:30", icon:icon("Midnight_Icon.png"), location:["Player Farm"]},
+  {name:"Mossback", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Mossback_Icon.png"), location:["Howling Marshes"]},
+  {name:"Murky", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Murky_Icon.png"), location:["Howling Marshes"]},
+  {name:"Pinky", type:"Beetle", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Pinky_Icon.png"), location:["Pink Grove"]},
+  {name:"Psyclops", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"Nos pontos do Yabbis (At Yabbis spots)", icon:icon("Psyclops_Icon.png"), location:["Moonlit Pines","Howling Marshes"]},
+  {name:"Purpy", type:"Beetle", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Purpy_Icon.png"), location:["Player Farm"]},
+  {name:"Skullglint", type:"Beetle", seasons:["Summer"], notes:"-", icon:icon("Skullglint_Icon.png"), location:["Ambrosia Graveyard"]},
+  {name:"Twizzler", type:"Beetle", seasons:["Spring","Summer","Autumn","Winter"], notes:"Na frente de entradas de cavernas (In front of cave entrances)", icon:icon("Twizzler_Icon.png"), location:["Misty Shores","Moonlit Pines"]},
+
+  // ---- Butterflies ----
+  {name:"Amethyst Wing", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Amethyst_Wing_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Aura", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Aura_Icon.png"), location:["Misty Shores","Player Farm","Moonlit Pines"]},
+  {name:"Autumn Wing", type:"Butterfly", seasons:["Autumn"], notes:"Último dia do outono (Last day of Autumn)", icon:icon("Autumn_Wing_Icon.png"), location:["Player Farm"]},
+  {name:"Batterfly", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Batterfly_Icon.png"), location:["Cave of Echoes"]},
+  {name:"Begoniflap", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Begoniflap_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Beige Breezer", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Beige_Breezer_Icon.png"), location:["Pink Grove"]},
+  {name:"Blue Gulf", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Blue_Gulf_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Blue Swallow", type:"Butterfly", seasons:["Autumn","Winter"], notes:"-", icon:icon("Blue_Swallow_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Blueleaf", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Blueleaf_Icon.png"), location:["Crest Garden","Misty Shores","Town","Player Farm"]},
+  {name:"Citrineflutter", type:"Butterfly", seasons:["Autumn"], notes:"3:00 - 6:00", icon:icon("Citrineflutter_Icon.png"), location:["Misty Shores"]},
+  {name:"Diamontra", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"Quebrando pedras (Breaking rocks)", icon:icon("Diamontra_Icon.png"), location:["Cave of Echoes"]},
+  {name:"Fader", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"Quebrando pedras (Breaking rocks)", icon:icon("Fader_Icon.png"), location:["Cave of Echoes"]},
+  {name:"Flamboyance", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Flamboyance_Icon.png"), location:["Luna Bay","Moonlit Pines","Misty Shores","Player Farm"]},
+  {name:"Frost Flutter", type:"Butterfly", seasons:["Winter"], notes:"-", icon:icon("Frost_Flutter_Icon.png"), location:["Player Farm","Town","Misty Shores","Moonlit Pines"]},
+  {name:"Frostleaf", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Frostleaf_Icon.png"), location:["Player Farm","Crest Garden","Moonlit Pines","Moonlit Slopes"]},
+  {name:"Green Lady", type:"Butterfly", seasons:["Spring"], notes:"-", icon:icon("Green_Lady_Icon.png"), location:["Player Farm"]},
+  {name:"Green Petal", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Green_Petal_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Haunted Page", type:"Butterfly", seasons:["Spring"], notes:"-", icon:icon("Haunted_Page_Icon.png"), location:["Town Hall"]},
+  {name:"Indigowisp", type:"Butterfly", seasons:["Summer","Autumn","Winter"], notes:"-", icon:icon("Indigowisp_Icon.png"), location:["Luna Bay"]},
+  {name:"Jader", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"Quebrando pedras (Breaking rocks)", icon:icon("Jader_Icon.png"), location:["Cave of Echoes"]},
+  {name:"Kamehameha", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Kamehameha_Icon.png"), location:["Crest Garden"]},
+  {name:"Lakeflutter", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"6:00 - 10:00", icon:icon("Lakeflutter_Icon.png"), location:["Misty Shores"]},
+  {name:"Limer", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Limer_Icon.png"), location:["Howling Marshes"]},
+  {name:"Moon Glimmer", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Moon_Glimmer_Icon.png"), location:["Lost Moon Alcove"]},
+  {name:"Orange Flutter", type:"Butterfly", seasons:["Summer"], notes:"-", icon:icon("Orange_Flutter_Icon.png"), location:["Player Farm"]},
+  {name:"Orange Petal", type:"Butterfly", seasons:["Spring","Autumn","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Orange_Petal_Icon.png"), location:["Player Farm","Moonlit Pines","Misty Shores"]},
+  {name:"Peachbliss", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Peachbliss_Icon.png"), location:["Pink Grove"]},
+  {name:"Petal Flap", type:"Butterfly", seasons:["Spring","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Petal_Flap_Icon.png"), location:["Moonlit Pines","Player Farm"]},
+  {name:"Phlox", type:"Butterfly", seasons:["Spring","Summer","Autumn"], notes:"Cortando árvores (Chopping trees)", icon:icon("Phlox_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Pink Breezer", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"3:00 - 6:00", icon:icon("Pink_Breezer_Icon.png"), location:["Pink Grove"]},
+  {name:"Pink Glow", type:"Butterfly", seasons:["Summer","Winter"], notes:"-", icon:icon("Pink_Glow_Icon.png"), location:["Pink Grove","Crystal Cave"]},
+  {name:"Pink Gulf", type:"Butterfly", seasons:["Spring"], notes:"Sacudindo árvores (Shaking trees)", icon:icon("Pink_Gulf_Icon.png"), location:["Pink Grove"]},
+  {name:"Pink Handyflap", type:"Butterfly", seasons:["Summer"], notes:"-", icon:icon("Pink_Handyflap_Icon.png"), location:["Twilight Catacombs"]},
+  {name:"Pink Kite", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Pink_Kite_Icon.png"), location:["Pink Grove"]},
+  {name:"Pink Petal", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"Limpando ervas daninhas; pontos de escavação (Clearing weeds; digging spots)", icon:icon("Pink_Petal_Icon.png"), location:["Howling Marshes"]},
+  {name:"Pink Sliver", type:"Butterfly", seasons:["Spring","Autumn","Winter"], notes:"Limpando ervas daninhas; pontos de escavação (Clearing weeds; digging spots)", icon:icon("Pink_Sliver_Icon.png"), location:["Howling Marshes"]},
+  {name:"Pink Swallow", type:"Butterfly", seasons:["Spring","Summer"], notes:"-", icon:icon("Pink_Swallow_Icon.png"), location:["Moonlit Pines","Town","Player Farm","Crest Garden"]},
+  {name:"Pinkleaf", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Pinkleaf_Icon.png"), location:["Crystal Cave"]},
+  {name:"Purple Flap", type:"Butterfly", seasons:["Autumn"], notes:"-", icon:icon("Purple_Flap_Icon.png"), location:["Luna Bay"]},
+  {name:"Purple Gulf", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Purple_Gulf_Icon.png"), location:["Luna Bay"]},
+  {name:"Purple Handyflap", type:"Butterfly", seasons:["Summer"], notes:"-", icon:icon("Purple_Handyflap_Icon.png"), location:["Twilight Catacombs"]},
+  {name:"Purple Morpho", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Purple_Morpho_Icon.png"), location:["Luna Bay"]},
+  {name:"Purple Sliver", type:"Butterfly", seasons:["Winter"], notes:"-", icon:icon("Purple_Sliver_Icon.png"), location:["Player Farm"]},
+  {name:"Red Lady", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Red_Lady_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Red Morpho", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Red_Morpho_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Red Flutter", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Red_Flutter_Icon.png"), location:["Misty Shores"]},
+  {name:"Roseleaf", type:"Butterfly", seasons:["Spring","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Roseleaf_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Rosetide", type:"Butterfly", seasons:["Spring","Autumn"], notes:"-", icon:icon("Rosetide_Icon.png"), location:["Misty Shores"]},
+  {name:"Rouge Petal", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"4:00 - 6:00; limpando ervas daninhas (4:00 - 6:00; clearing weeds)", icon:icon("Rouge_Petal_Icon.png"), location:["Player Farm","Misty Shores","Moonlit Pines"]},
+  {name:"Ruby Wing", type:"Butterfly", seasons:["Summer","Autumn","Winter"], notes:"-", icon:icon("Ruby_Wing_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Silver Sister", type:"Butterfly", seasons:["Winter"], notes:"-", icon:icon("Silver_Sister_Icon.png"), location:["Luna Bay"]},
+  {name:"Skin Duster", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"Limpando ervas daninhas (Clearing weeds)", icon:icon("Skin_Duster_Icon.png"), location:["Howling Marshes"]},
+  {name:"Spotted Wings", type:"Butterfly", seasons:["Spring","Summer","Autumn","Winter"], notes:"Pontos de escavação (Digging spots)", icon:icon("Spotted_Wings_Icon.png"), location:["Misty Shores","Player Farm","Luna Bay"]},
+  {name:"Spring Wing", type:"Butterfly", seasons:["Spring"], notes:"Último dia da primavera (Last day of Spring)", icon:icon("Spring_Wing_Icon.png"), location:["Player Farm"]},
+  {name:"Summer Wing", type:"Butterfly", seasons:["Summer"], notes:"Último dia do verão (Last day of Summer)", icon:icon("Summer_Wing_Icon.png"), location:["Player Farm"]},
+  {name:"Turquoise Sliver", type:"Butterfly", seasons:["Winter"], notes:"-", icon:icon("Turquoise_Sliver_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Violet Duster", type:"Butterfly", seasons:["Spring","Summer","Winter"], notes:"Após usar um anel de fadas (After using a fairy ring)", icon:icon("Violet_Duster_Icon.png"), location:["Misty Shores","Howling Marshes"]},
+  {name:"Vitra Wing", type:"Butterfly", seasons:["Summer","Winter"], notes:"-", icon:icon("Vitrawing_Icon.png"), location:["Crystal Cave"]},
+  {name:"White Bat", type:"Butterfly", seasons:["Spring","Summer"], notes:"-", icon:icon("White_Bat_Icon.png"), location:["Cave of Echoes"]},
+  {name:"Winter Wing", type:"Butterfly", seasons:["Winter"], notes:"Último dia do inverno (Last day of Winter)", icon:icon("Winter_Wing_Icon.png"), location:["Player Farm"]},
+  {name:"Yabberwing", type:"Butterfly", seasons:["Spring","Summer","Autumn"], notes:"3:00 - 6:00", icon:icon("Yabberwing_Icon.png"), location:["Moonlit Slopes"]},
+
+  // ---- Spiders ----
+  {name:"Peeky", type:"Spider", seasons:["Spring","Summer","Autumn"], notes:"Colhendo googly garlic (Harvesting googly garlic)", icon:icon("Peeky_Icon.png"), location:["Player Farm"]},
+  {name:"Pumkrawler", type:"Spider", seasons:["Autumn"], notes:"Colhendo uma abóbora (Harvesting a pumpkin)", icon:icon("Pumkrawler_Icon.png"), location:["Player Farm"]},
+  {name:"Skully", type:"Spider", seasons:["Spring","Summer","Autumn"], notes:"-", icon:icon("Skully_Icon.png"), location:["Ambrosia Graveyard"]},
+  {name:"Sourbug", type:"Spider", seasons:["Spring","Summer"], notes:"Colhendo uma limoeiro totalmente crescida (Harvesting fully grown lemon tree)", icon:icon("Sourbug_Icon.png"), location:["Player Farm"]},
+  {name:"Sprouty", type:"Spider", seasons:["Spring","Summer","Autumn","Winter"], notes:"Colhendo qualquer plantação (Harvesting any crop)", icon:icon("Sprouty_Icon.png"), location:["Player Farm"]},
+  {name:"Sweetbug", type:"Spider", seasons:["Spring","Summer"], notes:"Colhendo uma laranjeira-sanguínea totalmente crescida (Harvesting fully grown blood orange tree)", icon:icon("Sweetbug_Icon.png"), location:["Player Farm"]},
+  {name:"Turdy", type:"Spider", seasons:["Spring","Summer","Autumn","Winter"], notes:"Depósito de fertilizante no celeiro atinge 100 (Barn fertilizer bin reaches 100)", icon:icon("Turdy_Icon.png"), location:["Player Farm"]},
+
+  // ---- Miscellaneous ----
+  {name:"Deviled Sunny", type:"Sentient Egg", seasons:["Spring","Summer","Autumn","Winter"], notes:"Após cozinhar um ovo frito (After cooking a fried egg)", icon:icon("Deviled_Sunny_Icon.png"), location:["Moonlit Slopes"]},
+  {name:"Dreamshell", type:"Snail", seasons:["Spring","Summer","Winter"], notes:"-", icon:icon("Dreamshell_Icon.png"), location:["Pink Grove","Khazan Temple"]},
+  {name:"Firefly", type:"Fly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Firefly_Icon.png"), location:["Moonlit Pines","Howling Marshes"]},
+  {name:"Glorph", type:"Slime", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Glorph_Icon.png"), location:["Howling Marshes"]},
+  {name:"Harry", type:"Rat", seasons:["Spring","Summer","Autumn","Winter"], notes:"Pode receber como presente da Hellkitten (Can be received as a gift from Hellkitten)", icon:icon("Harry_Icon.png"), location:["Twilight Catacombs"]},
+  {name:"Honeyflutter", type:"Fly", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Honeyflutter_Icon.png"), location:["Player Farm"]},
+  {name:"Maud", type:"Rat", seasons:["Spring","Summer","Autumn","Winter"], notes:"Pode receber como presente da Hellkitten (Can be received as a gift from Hellkitten)", icon:icon("Maud_Icon.png"), location:["Twilight Catacombs"]},
+  {name:"Twigster", type:"Stickbug", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Twigster_Icon.png"), location:["Howling Marshes"]},
+  {name:"Shellycone", type:"Snail", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Shellycone_Icon.png"), location:["Luna Bay"]},
+  {name:"Skull Snail", type:"Snail", seasons:["Summer","Winter"], notes:"-", icon:icon("Skull_Snail_Icon.png"), location:["Ambrosia Graveyard"]},
+  {name:"Sluggy", type:"Slug", seasons:["Spring","Summer","Winter"], notes:"Clima chuvoso (Rainy weather)", icon:icon("Sluggy_Icon.png"), location:["Moonlit Pines"]},
+  {name:"Spiral Snail", type:"Snail", seasons:["Spring","Summer","Autumn"], notes:"-", icon:icon("Spiral_Snail_Icon.png"), location:["Howling Marshes"]},
+  {name:"Sunny", type:"Sentient Egg", seasons:["Spring","Summer","Autumn","Winter"], notes:"Após cozinhar um ovo frito (After cooking a fried egg)", icon:icon("Sunny_Icon.png"), location:["Player Farm"]},
+];
+
+const fish = [
+  {name:"Whisper", type:"Common", seasons:["Spring","Summer","Autumn","Winter"], notes:"Qualquer clima (Any weather)", icon:icon("Whisper_Icon.png"), location:["Lagos da Cave of Echoes (Lakes in Cave of Echoes)", "Rio em Moonlit Pines (River in Moonlit Pines)"]},
+  {name:"Splotch", type:"Common", seasons:["Spring","Summer","Autumn","Winter"], notes:"Qualquer clima (Any weather)", icon:icon("Splotch_Icon.png"), location:["Águas rasas de Misty Shores (Shallows of Misty Shores)"]},
+  {name:"Violet", type:"Uncommon", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Violet_Icon.png"), location:["Rio em Moonlit Pines (River in Moonlit Pines)"]},
+  {name:"Mouthout", type:"Uncommon", seasons:["Spring","Summer","Autumn","Winter"], notes:"Apenas com chuva (During rain only)", icon:icon("Mouthout_Icon.png"), location:["Costa de Misty Shores (Coast of Misty Shores)"]},
+  {name:"Glibby", type:"Uncommon", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Glibby_Icon.png"), location:["Lago da Fazenda (Player Farm Pond)"]},
+  {name:"Orbis", type:"Uncommon", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Orbis_Icon.png"), location:["Águas profundas de Misty Shores (Deep waters of Misty Shores)"]},
+  {name:"Goldy", type:"Uncommon", seasons:["Spring","Summer"], notes:"-", icon:icon("Goldy_Icon.png"), location:["Lago da Fazenda (Player Farm Pond)", "Águas rasas de Misty Shores (Shallows of Misty Shores)"]},
+  {name:"Brickle", type:"Uncommon", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Brickle_Icon.png"), location:["Águas pantanosas de Howling Marshes (Swampy waters of Howling Marshes)"]},
+  {name:"Leftsee", type:"Uncommon", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Leftsee_Icon.png"), location:["Lagos da Cave of Echoes (Lakes in Cave of Echoes)", "Lago da Crystal Cave (Crystal Cave Lake)"]},
+  {name:"Skullfin", type:"Rare", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Skullfin_Icon.png"), location:["Lagos da Cave of Echoes (Lakes in Cave of Echoes)", "Lago da Crystal Cave (Crystal Cave Lake)"]},
+  {name:"Missing", type:"Super Rare", seasons:["Spring","Summer","Autumn","Winter"], notes:"-", icon:icon("Missing_Icon.png"), location:["Qualquer ponto de pesca (Any fishing spot)"]},
+  {name:"Fortipod", type:"Rare", seasons:["Winter"], notes:"-", icon:icon("Fortipod_Icon.png"), location:["Rios que deságuam no Silverveil Lake (Rivers flowing into Silverveil Lake)"]},
+  {name:"Goliath", type:"Legendary", seasons:["Autumn","Winter"], notes:"Manhã (Morning)", icon:icon("Goliath_Icon.png"), location:["Rio em Moonlit Pines (River in Moonlit Pines)"]},
+  {name:"Twilight", type:"Rare", seasons:["Spring","Summer","Autumn"], notes:"Início da noite (Early evenings)", icon:icon("Twilight_Icon.png"), location:["Cais de Luna Bay (Luna Bay Pier)"]},
+  {name:"Glammer", type:"Common", seasons:["Spring","Autumn"], notes:"-", icon:icon("Glammer_Icon.png"), location:["Correntes do Pink Grove (Pink Grove Streams)"]},
+  {name:"Gloy Gloy", type:"Rare", seasons:["Summer","Autumn"], notes:"Requer melhoria de vara (Rod upgrade required)", icon:icon("Gloygloy_Icon.png"), location:["Águas pantanosas de Howling Marshes (Swampy waters of Howling Marshes)"]},
+  {name:"Gnasher", type:"Uncommon", seasons:["Winter","Spring"], notes:"Requer melhoria de vara (Rod upgrade required)", icon:icon("Gnasher_Icon.png"), location:["Qualquer Rio (Any River)"]},
+];
+
+const STORAGE_KEY = "moonlightpeaks_critters_obtained";
+
+function loadObtained(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e){ return {}; }
+}
+function saveObtained(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obtained)); } catch(e){}
+}
+let obtained = loadObtained();
+
+function countObtained(list){
+  return list.filter(item => obtained[item.name]).length;
+}
+
+function processList(list) {
+  const all = list.filter(item => ALL_SEASONS.every(s => item.seasons.includes(s)));
+  const bySeason = {};
+  ALL_SEASONS.forEach(s => {
+    bySeason[s] = list.filter(item => !ALL_SEASONS.every(x => item.seasons.includes(x)) && item.seasons.includes(s));
+  });
+  return { all, bySeason };
+}
+
+function seasonBadges(seasons){
+  return seasons.map(s => `<span class="${s}">${i18n[lang][s.toLowerCase()]}</span>`).join("");
+}
+function locationTags(locations){
+  return locations.map(l => {
+    // If we have parenthesized english translation, split it for localization if needed,
+    // but here we just render it. The location is stored as "PT (EN)". We'll extract based on lang.
+    let locText = l;
+    if(l.includes('(')) {
+       const parts = l.split('(');
+       if(lang === 'en') {
+           locText = parts[1].replace(')', '').trim();
+       } else {
+           locText = parts[0].trim();
+       }
+    }
+    return `<span class="loc-tag">${locText}</span>`;
+  }).join("");
+}
+
+function buildTable(list, showSeasonsColumn, tabId){
+  const t = i18n[lang];
+  if(list.length === 0) return `<p class="empty-msg">${t.empty}</p>`;
+
+  const rows = list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(item => {
+    const isChecked = obtained[item.name];
+    
+    // Simple i18n for notes
+    let notesText = item.notes;
+    if(notesText === "-") {
+      notesText = `<span class="no-notes">${t.no_notes}</span>`;
+    } else {
+      if(lang === 'en') {
+        const m = notesText.match(/\((.*?)\)/);
+        if(m) notesText = m[1];
+      } else {
+        notesText = notesText.split(' (')[0];
+      }
+    }
+
+    return `
+      <tr class="${isChecked ? "obtained" : ""}" data-name="${item.name}">
+        <td class="check"><input type="checkbox" class="obtained-checkbox" data-name="${item.name}" data-tab="${tabId}" ${isChecked ? "checked" : ""}></td>
+        <td class="icon"><img src="${item.icon}" alt="${item.name}" loading="lazy" onerror="this.src='https://moonlightpeaks.wiki.gg/images/1/1d/Missing_Icon.png'"></td>
+        <td class="name">${item.name}</td>
+        <td class="type">${item.type}</td>
+        ${showSeasonsColumn ? `<td class="seasons-inline">${seasonBadges(item.seasons)}</td>` : ""}
+        <td class="location">${locationTags(item.location)}</td>
+        <td class="notes">${notesText}</td>
+      </tr>`;
+  }).join("");
+
+  return `
+    <table>
+      <thead>
+        <tr>
+          <th></th><th></th>
+          <th>${t.col_name}</th>
+          <th>${t.col_type}</th>
+          ${showSeasonsColumn ? `<th>${t.col_seasons}</th>` : ""}
+          <th>${t.col_loc}</th>
+          <th>${t.col_notes}</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderTabContent(tabId, dataList) {
+  const t = i18n[lang];
+  const data = processList(dataList);
+  
+  let html = `
+    <div class="section">
+      <h2><span class="badge all">${t.all_seasons}</span> ${t.all_year_desc} <span class="count" id="count-${tabId}-all"><strong>${countObtained(data.all)}</strong>/${data.all.length} ${t.collected}</span></h2>
+      ${buildTable(data.all, false, tabId)}
+    </div>`;
+
+  ALL_SEASONS.forEach(s => {
+    const list = data.bySeason[s];
+    const s_key = s.toLowerCase();
+    html += `
+      <div class="section">
+        <h2><span class="badge ${s_key}">${t[s_key]}</span> ${t.season_desc} <span class="count" id="count-${tabId}-${s}"><strong>${countObtained(list)}</strong>/${list.length} ${t.collected}</span></h2>
+        ${buildTable(list, true, tabId)}
+      </div>`;
+  });
+
+  document.getElementById(`tab-${tabId}`).innerHTML = html;
+}
+
+function updateStaticText() {
+  const t = i18n[lang];
+  document.getElementById('page-title').innerText = t.title;
+  document.getElementById('page-subtitle').innerText = t.subtitle;
+  document.getElementById('page-note').innerHTML = t.note;
+  document.getElementById('tabbtn-critters').innerText = t.tab_critters;
+  document.getElementById('tabbtn-fish').innerText = t.tab_fish;
+  document.getElementById('footer-text').innerText = t.footer_text;
+  document.getElementById('footer-by').innerText = t.footer_by;
+  
+  document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+}
+
+function renderAll() {
+  updateStaticText();
+  renderTabContent('critters', critters);
+  renderTabContent('fish', fish);
+}
+
+function setLang(newLang) {
+  lang = newLang;
+  renderAll();
+}
+
+function switchTab(tabId) {
+  activeTab = tabId;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(`tabbtn-${tabId}`).classList.add('active');
+  document.getElementById(`tab-${tabId}`).classList.add('active');
+}
+
+document.addEventListener("change", (e) => {
+  if(!e.target.classList.contains("obtained-checkbox")) return;
+  const name = e.target.dataset.name;
+  const isChecked = e.target.checked;
+
+  obtained[name] = isChecked;
+  saveObtained();
+
+  // Sync checkboxes across all tables
+  document.querySelectorAll(`.obtained-checkbox[data-name="${CSS.escape(name)}"]`).forEach(cb => {
+    cb.checked = isChecked;
+    const row = cb.closest("tr");
+    if(row) row.classList.toggle("obtained", isChecked);
+  });
+
+  // Re-render counts
+  const renderCountsFor = (tabId, dataList) => {
+    const data = processList(dataList);
+    const elAll = document.getElementById(`count-${tabId}-all`);
+    if(elAll) elAll.innerHTML = `<strong>${countObtained(data.all)}</strong>/${data.all.length} ${i18n[lang].collected}`;
+    ALL_SEASONS.forEach(s => {
+      const elS = document.getElementById(`count-${tabId}-${s}`);
+      if(elS) elS.innerHTML = `<strong>${countObtained(data.bySeason[s])}</strong>/${data.bySeason[s].length} ${i18n[lang].collected}`;
+    });
+  };
+  
+  renderCountsFor('critters', critters);
+  renderCountsFor('fish', fish);
+});
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
