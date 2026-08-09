@@ -270,7 +270,8 @@ const i18n = {
   }
 };
 
-let lang = 'pt';
+const LANG_STORAGE_KEY = "moonlightpeaks_lang_pref";
+let lang = localStorage.getItem(LANG_STORAGE_KEY) || 'pt';
 let activeTab = 'critters';
 
 const ALL_SEASONS = ["Spring","Summer","Autumn","Winter"];
@@ -542,9 +543,13 @@ function renderAll() {
 
 function setLang(newLang) {
   lang = newLang;
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch(e) {
+    console.warn("Não foi possível salvar o idioma:", e);
+  }
   renderAll();
 }
-
 function switchTab(tabId) {
   activeTab = tabId;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
